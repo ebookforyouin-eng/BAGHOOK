@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>BAGHOOK — Your World of Ebooks</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--gold:#d8b56d;--muted:#aaa;--white:#f7f4ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,Helvetica,sans-serif}
+header{position:sticky;top:0;background:#101010ed;border-bottom:1px solid #333;z-index:5;padding:14px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-size:27px;font-weight:900;letter-spacing:2px;color:var(--gold)}.tag{font-size:10px;letter-spacing:2px;color:#c8b58e}
+.search{flex:1;min-width:180px}input{width:100%;padding:12px 14px;border-radius:8px;border:1px solid #444;background:#202020;color:white;font-size:15px}
+nav{display:flex;gap:16px;padding:12px 5%;overflow:auto;border-bottom:1px solid #292929;white-space:nowrap}nav a{color:#ddd;text-decoration:none;font-size:13px}
+.hero{margin:26px 5%;padding:35px 28px;border:1px solid #5c4928;border-radius:18px;background:radial-gradient(circle at 85% 20%,#57421f 0,#282017 28%,#171717 70%);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:220px}
+.hero h1{font-size:clamp(30px,6vw,54px);margin:0 0 10px}.hero h1 span{color:var(--gold)}.hero p{color:#d0c8b9;line-height:1.5;max-width:500px}.pill{display:inline-block;color:#17130c;background:var(--gold);padding:10px 16px;border-radius:30px;font-weight:bold;font-size:13px}
+.hero-mark{font-size:clamp(65px,14vw,130px);color:#d8b56d;opacity:.9;font-weight:900;letter-spacing:-8px}
+main{padding:5px 5% 50px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 16px}.section-head h2{font-size:22px;margin:0}.section-head small{color:var(--muted)}
+.categories{display:flex;gap:10px;overflow:auto;padding-bottom:8px}.chip{border:1px solid #51452e;border-radius:30px;padding:9px 15px;color:#e5d3ad;font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid #303030;border-radius:13px;overflow:hidden}.cover{height:205px;background:linear-gradient(145deg,#35291b,#090909 70%);display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;position:relative}.cover:before{content:"";position:absolute;inset:10px;border:1px solid #9c7c43;opacity:.7}.cover-title{z-index:1;font-family:Georgia,serif;font-size:22px;line-height:1.15;color:#e7c982;letter-spacing:1px}.cover-sub{display:block;font:10px Arial;color:#eee;margin-top:12px;letter-spacing:2px}.info{padding:13px}.info h3{font-size:15px;margin:0 0 7px}.desc{font-size:12px;color:var(--muted);line-height:1.4;min-height:33px}.price{color:var(--gold);font-weight:bold;margin:12px 0}.btn{display:block;width:100%;border:0;border-radius:8px;padding:11px;background:var(--gold);color:#17130c;font-weight:bold;font-size:13px;cursor:pointer}.notice{margin-top:25px;padding:16px;border:1px solid #343434;border-radius:12px;color:#bbb;font-size:12px;line-height:1.6}
+footer{border-top:1px solid #333;padding:25px 5%;color:#888;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.empty{display:none;color:#aaa;padding:20px}
+@media(max-width:600px){header{gap:10px}.brand{font-size:23px}.hero{padding:25px 20px}.hero-mark{display:none}.cover{height:185px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">BAGHOOK</div><div class="tag">YOUR WORLD OF EBOOKS</div></div>
+  <div class="search"><input id="search" type="search" placeholder="Search ebooks..." aria-label="Search ebooks"></div>
+</header>
+<nav><a href="#home">Home</a><a href="#books">All Ebooks</a><a href="#categories">Categories</a><a href="#about">About BAGHOOK</a></nav>
+<section class="hero" id="home">
+  <div><span class="pill">THE PREMIUM EBOOK STORE</span><h1>Read. Learn.<br><span>Transform.</span></h1><p>Discover practical ebooks to build confidence, improve your personality and grow your skills.</p></div>
+  <div class="hero-mark">B.</div>
+</section>
+<main>
+  <section id="categories">
+    <div class="section-head"><h2>Explore Categories</h2><small>Curated by BAGHOOK</small></div>
+    <div class="categories"><span class="chip">Personality</span><span class="chip">Self Improvement</span><span class="chip">Attraction</span><span class="chip">Business</span><span class="chip">Motivation</span></div>
+  </section>
+  <section id="books">
+    <div class="section-head"><h2>Featured Ebooks</h2><small>More titles coming soon</small></div>
+    <div class="grid" id="products">
+      <article class="card" data-search="the art of attraction personality confidence self improvement">
+        <div class="cover"><div class="cover-title">THE ART<br>OF<br>ATTRACTION<span class="cover-sub">PERSONALITY • CONFIDENCE</span></div></div>
+        <div class="info"><h3>THE ART OF ATTRACTION</h3><div class="desc">A guide to confidence, personality and social skills.</div><div class="price">₹149</div><button class="btn" onclick="buy()">BUY NOW</button></div>
+      </article>
+    </div>
+    <div class="empty" id="empty">No ebooks found. Try another search.</div>
+  </section>
+  <section class="notice" id="about"><strong style="color:#d8b56d">About BAGHOOK</strong><br>BAGHOOK is an owner-operated digital ebook store. Only the store owner can publish products. This preview uses a sample product listing. Secure checkout, automatic file delivery, customer accounts and the owner dashboard must be connected before accepting real payments.</section>
+</main>
+<footer><span>© 2026 BAGHOOK. All rights reserved.</span><span>Read. Learn. Transform.</span></footer>
+<script>
+const search=document.getElementById('search'), cards=[...document.querySelectorAll('.card')], empty=document.getElementById('empty');
+search.addEventListener('input',()=>{let q=search.value.toLowerCase().trim(),shown=0;cards.forEach(c=>{let ok=c.dataset.search.includes(q);c.style.display=ok?'':'none';if(ok)shown++});empty.style.display=shown?'none':'block'});
+function buy(){alert('Checkout is not connected yet. Next step: connect a payment gateway and secure ebook delivery before publishing.');}
+</script>
+</body>
+</html>
