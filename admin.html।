@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BAGHOOK Admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #101010;
+      color: #f5c542;
+      font-family: Arial, sans-serif;
+    }
+    .panel {
+      max-width: 500px;
+      margin: 30px auto;
+      padding: 24px;
+      background: #1c1c1c;
+      border: 1px solid #c9a227;
+      border-radius: 14px;
+    }
+    h1 { text-align: center; }
+    input, textarea, button {
+      width: 100%;
+      padding: 13px;
+      margin: 9px 0;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+    input, textarea {
+      background: #292929;
+      color: white;
+      border: 1px solid #777;
+    }
+    button {
+      background: #f5c542;
+      color: #111;
+      border: 0;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>BAGHOOK</h1>
+    <h3>Admin Panel</h3>
+    <p>Manage your ebook store</p>
+
+    <input type="text" placeholder="Ebook Title">
+    <textarea placeholder="Ebook Description"></textarea>
+    <input type="number" placeholder="Price in ₹">
+    <input type="url" placeholder="Cover Image URL">
+    <button type="button">Add Ebook</button>
+  </div>
+</body>
+</html>
