@@ -1,58 +1,153 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BAGHOOK Admin</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #101010;
-      color: #f5c542;
-      font-family: Arial, sans-serif;
-    }
-    .panel {
-      max-width: 500px;
-      margin: 30px auto;
-      padding: 24px;
-      background: #1c1c1c;
-      border: 1px solid #c9a227;
-      border-radius: 14px;
-    }
-    h1 { text-align: center; }
-    input, textarea, button {
-      width: 100%;
-      padding: 13px;
-      margin: 9px 0;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-    input, textarea {
-      background: #292929;
-      color: white;
-      border: 1px solid #777;
-    }
-    button {
-      background: #f5c542;
-      color: #111;
-      border: 0;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAGHOOK Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101010;color:#f5c542;font-family:Arial}
+.panel{max-width:500px;margin:25px auto;padding:22px;background:#1c1c1c;border:1px solid #c9a227;border-radius:14px}
+h1{text-align:center}
+input,textarea,button{width:100%;padding:13px;margin:9px 0;border-radius:7px;font-size:16px}
+input,textarea{background:#292929;color:white;border:1px solid #777}
+button{background:#f5c542;color:#111;border:0;font-weight:bold}
+.hidden{display:none}
+#message{color:white;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
-  <div class="panel">
-    <h1>BAGHOOK</h1>
-    <h3>Admin Panel</h3>
-    <p>Manage your ebook store</p>
+<div class="panel">
+<h1>BAGHOOK</h1>
+<h3>Admin Login</h3>
 
-    <input type="text" placeholder="Ebook Title">
-    <textarea placeholder="Ebook Description"></textarea>
-    <input type="number" placeholder="Price in ₹">
-    <input type="url" placeholder="Cover Image URL">
-    <button type="button">Add Ebook</button>
-  </div>
+<div id="login">
+<input id="email" type="email" value="ebookforyou.in@gmail.com" readonly>
+<input id="password" type="password" placeholder="Supabase Password">
+<button id="loginBtn">Login</button>
+</div>
+
+<div id="admin" class="hidden">
+<h3>Add New Ebook</h3>
+<input id="title" placeholder="Ebook Title">
+<textarea id="description" placeholder="Ebook Description"></textarea>
+<input id="price" type="number" min="1" step="0.01" placeholder="Price in ₹">
+<input id="cover" type="url" placeholder="Cover Image URL">
+<label>Upload Ebook PDF</label>
+<input id="pdf" type="file" accept="application/pdf">
+<button id="addBtn">Upload Ebook</button>
+<button id="logoutBtn">Logout</button>
+</div>
+
+<p id="message"></p>
+</div>
+
+<script>
+const PROJECT_URL = "https://byrrgbzjkxihvvnzlopt.supabase.co";
+const PUBLISHABLE_KEY = "sb_publishable_BxdeQEtKSlSCknxLMMfYgw_aaMe3OB6";
+
+const db = window.supabase.createClient(
+  PROJECT_URL,
+  PUBLISHABLE_KEY
+);
+
+const message = document.getElementById("message");
+
+async function showSession(){
+  const {data:{session}} = await db.auth.getSession();
+  document.getElementById("login").classList.toggle("hidden",!!session);
+  document.getElementById("admin").classList.toggle("hidden",!session);
+}
+
+document.getElementById("loginBtn").onclick = async()=>{
+  message.textContent = "Logging in...";
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+  message.textContent = "Login successful!";
+  document.getElementById("password").value = "";
+  await showSession();
+};
+
+document.getElementById("addBtn").onclick = async()=>{
+  const title = document.getElementById("title").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const cover = document.getElementById("cover").value.trim();
+  const file = document.getElementById("pdf").files[0];
+
+  if(!title || !price || price <= 0 || !file){
+    message.textContent = "Title, valid price and PDF are required.";
+    return;
+  }
+  if(file.type !== "application/pdf"){
+    message.textContent = "Please select a PDF file.";
+    return;
+  }
+
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){
+    message.textContent = "Please login again.";
+    await showSession();
+    return;
+  }
+
+  document.getElementById("addBtn").disabled = true;
+  message.textContent = "Uploading PDF...";
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const filePath = user.id + "/" + Date.now() + "-" + safeName;
+
+  const {error:uploadError} = await db.storage
+    .from("ebooks")
+    .upload(filePath,file,{contentType:"application/pdf",upsert:false});
+
+  if(uploadError){
+    message.textContent = "PDF upload error: " + uploadError.message;
+    document.getElementById("addBtn").disabled = false;
+    return;
+  }
+
+  message.textContent = "Saving ebook details...";
+
+  const {error:insertError} = await db.from("ebooks").insert([{
+    title,
+    description,
+    price_inr:price,
+    cover_url:cover || null,
+    file_path:filePath,
+    is_published:true
+  }]);
+
+  if(insertError){
+    message.textContent = "Details save error: " + insertError.message;
+    document.getElementById("addBtn").disabled = false;
+    return;
+  }
+
+  message.textContent = "Ebook successfully added to BAGHOOK!";
+  document.getElementById("title").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("cover").value = "";
+  document.getElementById("pdf").value = "";
+  document.getElementById("addBtn").disabled = false;
+};
+
+document.getElementById("logoutBtn").onclick = async()=>{
+  await db.auth.signOut();
+  message.textContent = "Logged out.";
+  await showSession();
+};
+
+showSession();
+</script>
 </body>
 </html>
