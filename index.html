@@ -1,69 +1,174 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BAGHOOK - Ebook Store</title>
+<title>BAGHOOK | Premium Ebook Store</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial}
-header{background:#191919;padding:20px;text-align:center;border-bottom:2px solid #d6ad35}
-h1{color:#f5c542;margin:0}
-header p{color:#bbb}
-main{padding:18px}
-h2{color:#f5c542}
-#books{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:15px}
-.book{background:#202020;border:1px solid #9d7a22;border-radius:10px;padding:12px}
-.book img{width:100%;height:180px;object-fit:cover;border-radius:7px}
-.book h3{font-size:17px}
-.price{color:#f5c542;font-weight:bold}
-#status{color:#ddd}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0b0b0b;color:#fff;font-family:Arial,sans-serif}
+header{background:#151515;padding:17px 5%;border-bottom:1px solid #b89536}
+.top{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{font-size:29px;font-weight:900;color:#eac34c;letter-spacing:2px}
+.search{flex:1;max-width:550px;display:flex}
+.search input{width:100%;padding:13px;border:0;border-radius:7px 0 0 7px;background:#292929;color:white;outline:none}
+.search button{padding:13px 18px;background:#eac34c;border:0;border-radius:0 7px 7px 0;font-weight:bold}
+nav{display:flex;gap:22px;overflow-x:auto;padding:16px 5%;background:#191919;white-space:nowrap}
+nav a{color:#ddd;text-decoration:none;font-size:14px}
+nav a:hover{color:#eac34c}
+.hero{margin:22px 5%;padding:35px 25px;border:1px solid #8e7028;border-radius:12px;background:linear-gradient(120deg,#28200c,#111 70%)}
+.hero h1{font-size:30px;color:#eac34c;margin-bottom:12px}
+.hero p{color:#ddd;line-height:1.6}
+.hero button{margin-top:18px;padding:12px 22px;background:#eac34c;border:0;border-radius:6px;font-weight:bold}
+section{padding:18px 5%}
+.heading{font-size:23px;color:#eac34c;margin-bottom:18px}
+.categories{display:flex;gap:12px;flex-wrap:wrap}
+.cat{background:#202020;border:1px solid #6f5822;color:#f2d16c;padding:11px 17px;border-radius:20px;cursor:pointer}
+.cat.active,.cat:hover{background:#eac34c;color:#111}
+#books{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.book{background:#191919;border:1px solid #40351b;border-radius:10px;padding:12px;min-width:0}
+.book img{width:100%;height:205px;object-fit:cover;border-radius:6px;background:#292929}
+.book h3{font-size:16px;margin:12px 0 7px}
+.book p{font-size:13px;color:#aaa;line-height:1.5}
+.price{color:#f1cb54!important;font-size:18px!important;font-weight:bold;margin:10px 0}
+.buy{width:100%;padding:11px;background:#eac34c;color:#111;border:0;border-radius:6px;font-weight:bold;cursor:pointer}
+.buy:active{transform:scale(.98)}
+#status{color:#bbb;padding:10px 0}
+footer{margin-top:35px;background:#151515;border-top:1px solid #6e5520;padding:25px 5%;text-align:center;color:#aaa}
+footer strong{color:#eac34c}
+@media(max-width:700px){
+#books{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.book{padding:9px}
+.book img{height:175px}
+.hero h1{font-size:24px}
+.logo{font-size:24px}
+}
+@media(min-width:1000px){.hero{padding:55px 40px}}
 </style>
 </head>
 <body>
 <header>
-<h1>BAGHOOK</h1>
-<p>Your Exclusive Ebook Store</p>
+<div class="top">
+<div class="logo">BAGHOOK</div>
+<div class="search">
+<input id="search" type="search" placeholder="Search your favourite ebooks...">
+<button onclick="renderBooks()">Search</button>
+</div>
+</div>
 </header>
-<main>
-<h2>Explore Ebooks</h2>
+
+<nav>
+<a href="#" onclick="filterCategory('All')">Home</a>
+<a href="#" onclick="filterCategory('Personality')">Personality</a>
+<a href="#" onclick="filterCategory('Business')">Business</a>
+<a href="#" onclick="filterCategory('Self Growth')">Self Growth</a>
+<a href="#" onclick="filterCategory('Love')">Love & Relationships</a>
+<a href="#" onclick="filterCategory('Education')">Education</a>
+</nav>
+
+<div class="hero">
+<h1>Discover. Read. Grow.</h1>
+<p>Explore premium ebooks. Learn new skills, build your personality and upgrade your life with BAGHOOK.</p>
+<button onclick="document.getElementById('ebook-section').scrollIntoView({behavior:'smooth'})">Explore Ebooks ↓</button>
+</div>
+
+<section>
+<h2 class="heading">Explore Categories</h2>
+<div class="categories">
+<button class="cat active" onclick="filterCategory('All')">All Ebooks</button>
+<button class="cat" onclick="filterCategory('Personality')">Personality</button>
+<button class="cat" onclick="filterCategory('Business')">Business</button>
+<button class="cat" onclick="filterCategory('Self Growth')">Self Growth</button>
+<button class="cat" onclick="filterCategory('Love')">Love</button>
+<button class="cat" onclick="filterCategory('Education')">Education</button>
+</div>
+</section>
+
+<section id="ebook-section">
+<h2 class="heading">Premium Ebooks</h2>
 <p id="status">Loading ebooks...</p>
 <div id="books"></div>
-</main>
+</section>
+
+<footer>
+<strong>BAGHOOK</strong>
+<p style="margin-top:9px">Your Exclusive Ebook Store</p>
+<p style="margin-top:8px">© 2026 BAGHOOK. All Rights Reserved.</p>
+</footer>
+
 <script>
-const db = window.supabase.createClient(
+const db=window.supabase.createClient(
 "https://byrrgbzjkxihvvnzlopt.supabase.co",
 "sb_publishable_BxdeQEtKSlSCknxLMMfYgw_aaMe3OB6"
 );
+
+let allBooks=[];
+let selectedCategory="All";
+
 async function loadBooks(){
 const status=document.getElementById("status");
-const books=document.getElementById("books");
 const {data,error}=await db.from("ebooks")
 .select("id,title,description,price_inr,cover_url")
 .eq("is_published",true)
 .order("created_at",{ascending:false});
-if(error){status.textContent="Error: "+error.message;return;}
-if(!data||data.length===0){status.textContent="No ebooks published yet.";return;}
-status.textContent="";
-data.forEach(book=>{
-const card=document.createElement("div");
+
+if(error){status.textContent="Unable to load ebooks: "+error.message;return;}
+allBooks=data||[];
+renderBooks();
+}
+
+function filterCategory(category){
+selectedCategory=category;
+document.querySelectorAll(".cat").forEach(b=>{
+b.classList.toggle("active",b.textContent.trim().toLowerCase()===category.toLowerCase() || (category==="All" && b.textContent==="All Ebooks"));
+});
+renderBooks();
+}
+
+function renderBooks(){
+const area=document.getElementById("books");
+const status=document.getElementById("status");
+const term=document.getElementById("search").value.toLowerCase().trim();
+area.innerHTML="";
+
+const filtered=allBooks.filter(book=>{
+const matchesText=(book.title+" "+(book.description||"")).toLowerCase().includes(term);
+const matchesCategory=selectedCategory==="All" || (book.description||"").toLowerCase().includes(selectedCategory.toLowerCase()) || (book.title||"").toLowerCase().includes(selectedCategory.toLowerCase());
+return matchesText && matchesCategory;
+});
+
+if(!filtered.length){
+status.textContent=allBooks.length?"No matching ebooks found.":"No ebooks published yet.";
+return;
+}
+status.textContent="Showing "+filtered.length+" ebook(s)";
+
+filtered.forEach(book=>{
+const card=document.createElement("article");
 card.className="book";
 const img=document.createElement("img");
-img.src=book.cover_url||"https://placehold.co/300x400/202020/f5c542?text=BAGHOOK";
+img.src=book.cover_url||"https://placehold.co/300x400/202020/eac34c?text=BAGHOOK";
 img.alt=book.title;
 const title=document.createElement("h3");
 title.textContent=book.title;
 const desc=document.createElement("p");
-desc.textContent=book.description||"";
+desc.textContent=book.description||"Premium Ebook";
 const price=document.createElement("p");
 price.className="price";
 price.textContent="₹"+book.price_inr;
-card.append(img,title,desc,price);
-books.appendChild(card);
+const buy=document.createElement("button");
+buy.className="buy";
+buy.textContent="BUY NOW";
+buy.onclick=()=>alert("Online payment setup is coming soon. Please check back later.");
+card.append(img,title,desc,price,buy);
+area.appendChild(card);
 });
 }
+
 loadBooks();
+document.getElementById("search").addEventListener("input",renderBooks);
 </script>
 </body>
 </html>
